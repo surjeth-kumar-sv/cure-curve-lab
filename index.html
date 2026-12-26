@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>🔥 Cure Curve Lab</title><style>body{font-family:system-ui,sans-serif;background:#0b1220;color:#e8eef7;margin:0;padding:24px}h1{color:#7dd3fc}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}.card{background:#131c2e;border:1px solid #24334d;border-radius:14px;padding:18px}label{display:block;font-size:13px;color:#9fb3c8;margin-top:10px}input,select{width:100%;padding:9px;border-radius:8px;border:1px solid #33465f;background:#0b1220;color:#fff;box-sizing:border-box}button{margin-top:14px;background:#0284c7;color:#fff;border:0;padding:10px 16px;border-radius:8px;cursor:pointer;font-weight:600}.out{margin-top:12px;font-size:18px;color:#4ade80;font-weight:700}canvas{width:100%;height:200px;background:#0b1220;border-radius:10px;margin-top:10px}a{color:#7dd3fc}</style></head><body><h1>🔥 Cure Curve Lab</h1><p>By <b>SURJETH KUMAR S V</b> · <a href="https://surjeth-boxy.pages.dev/">My Portfolio</a></p><div class="grid"><div class="card"><h3>MDR Inputs (ASTM D5289)</h3>
+<label>ML (dN·m)</label><input id="ml" type="number" value="1.01" step="0.01">
+<label>MH (dN·m)</label><input id="mh" type="number" value="18.82" step="0.01">
+<label>ts2 scorch (min)</label><input id="ts2" type="number" value="1.56" step="0.01">
+<label>t90 optimum cure (min)</label><input id="t90" type="number" value="4.41" step="0.01">
+<label>Final torque (dN·m)</label><input id="mf" type="number" value="16.91" step="0.01">
+<button onclick="draw()">Simulate Cure</button><div class="out" id="out"></div></div>
+<div class="card"><h3>Cure Curve</h3><canvas id="c" width="560" height="200"></canvas><p>Defaults: NR/EPDM 80/20 marine fender compound, 150°C.</p></div></div><script>const v=id=>parseFloat(document.getElementById(id).value);
+function draw(){const ml=v('ml'),mh=v('mh'),ts2=v('ts2'),t90=v('t90'),mf=v('mf');
+const c=document.getElementById('c'),x=c.getContext('2d');x.clearRect(0,0,560,200);
+x.strokeStyle='#4ade80';x.lineWidth=3;x.beginPath();
+const mid=(ts2+t90)/2,k=Math.log(9)/Math.max(t90-mid,0.01);
+for(let i=0;i<=560;i++){const t=i/560*12;let deg=1/(1+Math.exp(-k*(t-mid)));
+let tq=ml+(mh-ml)*deg; if(t>t90)tq=mh-(mh-mf)*Math.min(1,(t-t90)/7);
+const py=190-(tq/22)*180;i?x.lineTo(i,py):x.moveTo(i,py);}x.stroke();
+document.getElementById('out').innerHTML='ΔM='+(mh-ml).toFixed(2)+' dN·m · CRI='+(100/(t90-ts2)).toFixed(1)+' /min · Reversion='+(100*(mh-mf)/mh).toFixed(1)+'%';}
+draw();</script></body></html>
